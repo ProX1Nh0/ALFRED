@@ -203,7 +203,7 @@ export default function App() {
       sfx.play('error')
       store
         .getState()
-        .setError(err instanceof Error ? err.message : 'Something went wrong.')
+        .setError(err instanceof Error ? err.message : 'Ocorreu um erro inesperado.')
     } finally {
       if (!stale()) {
         speaker.current = null
@@ -340,8 +340,8 @@ export default function App() {
         .getState()
         .setError(
           err instanceof Error
-            ? `Power-up failed: ${err.message}`
-            : 'Power-up failed. Click to try again.',
+            ? `Falha ao iniciar: ${err.message}`
+            : 'Falha ao iniciar. Clique para tentar novamente.',
         )
     }
   }
@@ -390,9 +390,9 @@ export default function App() {
         store.getState().setLooking(null)
         return {
           error:
-            'There is no recent footage — the camera has to be open on screen ' +
-            'for me to remember what just happened. Ask me to open the camera, ' +
-            'and I can watch from then on.',
+            'Não há gravação recente — a câmera precisa estar aberta na tela ' +
+            'para que eu possa registrar o que aconteceu. Peça para abrir a câmera, ' +
+            'e poderei acompanhar a partir daí.',
         }
       }
 
@@ -405,15 +405,15 @@ export default function App() {
         if (req.mode === 'look') return camera.grabFrame()
         if (req.when === 'past') {
           const grid = camera.recentGrid(req.seconds, 9)
-          return grid ?? { error: 'There is not enough recent footage to review.' }
+          return grid ?? { error: 'Não há gravação recente suficiente para analisar.' }
         }
         return await camera.watchAhead(req.seconds, 9)
       } catch (err) {
         return {
           error:
             (err as DOMException)?.name === 'NotAllowedError'
-              ? 'The camera is not permitted, so I cannot see anything.'
-              : `The camera could not be read: ${(err as Error)?.message ?? err}`,
+              ? 'O acesso à câmera não foi permitido, portanto não consigo visualizar.'
+              : `Não foi possível acessar a câmera: ${(err as Error)?.message ?? err}`,
         }
       } finally {
         if (held) camera.releaseCamera()
@@ -454,18 +454,18 @@ export default function App() {
     // on screen still shows it. Better to say so than to let him quietly forget.
     watchConnection((state) => {
       if (state === 'lost') {
-        store.getState().setError('Bridge connection lost — reconnecting.')
+        store.getState().setError('Conexão com o serviço local perdida — reconectando.')
       } else if (state === 'reconnected') {
         store
           .getState()
-          .setError('Bridge reconnected. The previous conversation was not kept.')
+          .setError('Conexão restabelecida. A conversa anterior não foi mantida.')
       }
     })
     const warming = warm().catch((err: Error) => s.setError(err.message))
 
     if (!usingBridge && !env.anthropicKey) {
       s.setError(
-        'No Anthropic API key — copy .env.example to .env.local and set VITE_ANTHROPIC_API_KEY.',
+        'Chave da Anthropic não configurada — copie .env.example para .env.local e defina VITE_ANTHROPIC_API_KEY.',
       )
     }
 
@@ -598,7 +598,7 @@ export default function App() {
         silence()
         const demo = createSpeaker()
         speaker.current = demo
-        demo.say(`Voice set to ${name.replace(/\(.*?\)/g, '').trim()}. At your service, sir.`)
+        demo.say(`Voz alterada para ${name.replace(/\(.*?\)/g, '').trim()}. À sua disposição, senhor.`)
         void demo.end()
         return
       }
@@ -623,8 +623,8 @@ export default function App() {
                 .getState()
                 .setError(
                   err?.name === 'NotAllowedError'
-                    ? 'Camera access denied — gesture control is unavailable.'
-                    : `Gesture control failed to start: ${err?.message ?? err}`,
+                    ? 'Acesso à câmera negado — o controle por gestos está indisponível.'
+                    : `Falha ao iniciar o controle por gestos: ${err?.message ?? err}`,
                 )
             })
         }
@@ -640,13 +640,13 @@ export default function App() {
         silence()
         const t = createSpeaker()
         speaker.current = t
-        t.say('Audio test. If you can hear this, speech output is working, sir.')
+        t.say('Teste de áudio. Se o senhor consegue me ouvir, a saída de voz está funcionando.')
         void t.end().then(() => {
           const d = (window as unknown as Record<string, Record<string, unknown>>).__tts
           console.info('[jarvis] audio test →', d)
           if (d && d.started === 0 && d.rescued === 0) {
             store.getState().setError(
-              `No sound produced. engine=${d.engine} voice=${d.voice} error=${d.lastError || 'none'}`,
+              `Nenhum áudio foi produzido. mecanismo=${d.engine} voz=${d.voice} erro=${d.lastError || 'nenhum'}`,
             )
           }
         })
