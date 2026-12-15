@@ -1091,6 +1091,151 @@ const server = http.createServer((req, res) => {
   })
 })
 
+async function freeLlmModels() {
+  if (!FREELLMAPI_API_KEY) throw new Error('FreeLLMAPI is not configured. Add FREELLMAPI_API_KEY to .env.local.')
+  const response = await fetch(freeLlmApiUrl('/models'), {
+    headers: { authorization: `Bearer ${FREELLMAPI_API_KEY}` },
+    signal: AbortSignal.timeout(8_000),
+  })
+  if (!response.ok) throw new Error(`FreeLLMAPI model list failed (HTTP ${response.status}).`)
+  const payload = await response.json()
+  return Array.isArray(payload?.data)
+    ? payload.data.filter((item) => item && typeof item.id === 'string').map((item) => item.id)
+    : []
+}
+
+/**
+ * A FreeLLMAPI connection is a text-only conversation. Claude remains the
+ * default tool-enabled agent; this path deliberately does not pretend that
+ * OpenAI-compatible chat models can use Alfred's local MCP tools.
+ */
+async function runFreeLlmSession(socket, requestedModel) {
+  let model = requestedModel
+  let history = []
+  let active = null
+  let closed = false
+
+  const send = (message) => {
+    if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(message))
+  }
+
+  try {
+    if (!FREELLMAPI_API_KEY) throw new Error('FreeLLMAPI is not configured. Add FREELLMAPI_API_KEY to .env.local.')
+    const available = await freeLlmModels()
+    if (!model) model = available[0]
+    if (!model || !available.includes(model)) {
+      throw new Error('The selected FreeLLMAPI model is unavailable. Refresh the model list and choose another.')
+    }
+    send({ type: 'ready', servers: [], provider: 'freellmapi', model })
+  } catch (err) {
+    send({ type: 'error', message: String(err?.message ?? err) })
+    socket.close()
+    return
+  }
+
+  socket.on('message', async (raw) => {
+    let msg
+    try { msg = JSON.parse(raw.toString()) } catch { return }
+
+    if (msg.type === 'interrupt') {
+      active?.abort()
+      active = null
+      return
+    }
+    if (msg.type !== 'ask' || typeof msg.text !== 'string' || closed) return
+
+    active?.abort()
+    const controller = new AbortController()
+    active = controller
+    const ask = typeof msg.id === 'string' ? msg.id : null
+    const userText = msg.text.slice(0, 20_000)
+
+    try {
+      const response = await fetch(freeLlmApiUrl('/chat/completions'), {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${FREELLMAPI_API_KEY}`,
+          'content-type': 'application/json',
+          accept: 'text/event-stream',
+        },
+        body: JSON.stringify({
+          model,
+          stream: true,
+          messages: [
+            { role: 'system', content: PROMPT_CORE },
+            ...history,
+            { role: 'user', content: userText },
+          ],
+        }),
+        signal: controller.signal,
+      })
+      if (!response.ok) {
+        const detail = (await response.text()).slice(0, 300)
+        throw new Error(`FreeLLMAPI chat failed (HTTP ${response.status}): ${detail}`)
+      }
+      if (!response.body) throw new Error('FreeLLMAPI did not return a readable stream.')
+
+      let buffer = ''
+      let answer = ''
+      const reader = response.body.getReader()
+      const decoder = new TextDecoder()
+
+      const consume = (line) => {
+        if (!line.startsWith('data:')) return false
+        const data = line.slice(5).trim()
+        if (data === '[DONE]') return true
+        if (!data) return false
+        let event
+        try { event = JSON.parse(data) } catch { return false }
+        const delta = event?.choices?.[0]?.delta?.content
+        if (typeof delta === 'string' && delta) {
+          answer += delta
+          send({ type: 'text', delta, ask })
+        } else if (Array.isArray(delta)) {
+          for (const part of delta) {
+            if (typeof part?.text === 'string') {
+              answer += part.text
+              send({ type: 'text', delta: part.text, ask })
+            }
+          }
+        }
+        return false
+      }
+
+      while (!controller.signal.aborted) {
+        const { value, done } = await reader.read()
+        if (done) break
+        buffer += decoder.decode(value, { stream: true })
+        const lines = buffer.split(/\\r?\\n/)
+        buffer = lines.pop() ?? ''
+        let finished = false
+        for (const line of lines) {
+          if (consume(line)) { finished = true; break }
+        }
+        if (finished) break
+      }
+      if (controller.signal.aborted) return
+      if (buffer) consume(buffer)
+      if (answer) {
+        history.push({ role: 'user', content: userText }, { role: 'assistant', content: answer })
+        history = history.slice(-20)
+      }
+      send({ type: 'done', ask, text: answer })
+    } catch (err) {
+      if (!controller.signal.aborted) {
+        send({ type: 'error', ask, message: String(err?.message ?? 'FreeLLMAPI request failed.') })
+      }
+    } finally {
+      if (active === controller) active = null
+    }
+  })
+
+  socket.on('close', () => {
+    closed = true
+    active?.abort()
+  })
+}
+
 const wss = new WebSocketServer({
   server,
   // The handshake is the only place a page can be turned away, so it happens
