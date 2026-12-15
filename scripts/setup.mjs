@@ -79,13 +79,13 @@ try {
 function localEnvValue(name) {
   try {
     const raw = readFileSync(join(process.cwd(), '.env.local'), 'utf8')
-    const line = raw.split(/\\r?\\n/).find((item) => {
-      const match = item.match(/^\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*=/)
+    const line = raw.split(/\r?\n/).find((item) => {
+      const match = item.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=/)
       return match && match[1] === name
     })
     if (!line) return ''
     const value = line.slice(line.indexOf('=') + 1).trim()
-    return value.replace(/^(['"])(.*)\\1$/, '$2').replace(/\\s+#.*$/, '')
+    return value.replace(/^(['"])(.*)\1$/, '$2').replace(/\s+#.*$/, '')
   } catch {
     return ''
   }
