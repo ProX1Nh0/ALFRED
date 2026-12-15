@@ -495,6 +495,14 @@ const SYSTEM_PROMPT = [
   PROMPT_TOOLS,
 ].join('')
 
+const FREELLMAPI_SYSTEM_PROMPT = `${PROMPT_CORE}
+
+PROVIDER LIMITS.
+- In this mode you have no tools and no access to Alfred's local MCP integrations, browser, files, camera or interface controls.
+- Never pretend to search the web, inspect a file, access an account, control a device or perform an action.
+- If a request needs those capabilities, explain briefly that they are available after switching to Claude Code in the BRAIN selector.
+`
+
 /**
  * ElevenLabs credentials, borrowed from the MCP server config.
  *
@@ -1162,7 +1170,7 @@ async function runFreeLlmSession(socket, requestedModel) {
           model,
           stream: true,
           messages: [
-            { role: 'system', content: PROMPT_CORE },
+            { role: 'system', content: FREELLMAPI_SYSTEM_PROMPT },
             ...history,
             { role: 'user', content: userText },
           ],
