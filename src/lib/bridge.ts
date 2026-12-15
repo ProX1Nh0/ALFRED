@@ -464,7 +464,7 @@ export async function ask(
     const arm = () => {
       clearTimeout(timer)
       timer = window.setTimeout(() => {
-        fail(new Error('The bridge went quiet — that turn was lost, sir.'))
+        fail(new Error('O bridge ficou sem resposta; esta solicitação foi perdida, senhor.'))
       }, IDLE_TIMEOUT_MS)
     }
 
@@ -511,7 +511,7 @@ export async function ask(
             break
 
           case 'error':
-            fail(new Error(msg.message ?? 'The bridge reported an error.'))
+            fail(new Error(msg.message ?? 'O bridge informou um erro.'))
             break
         }
       } catch (err) {
