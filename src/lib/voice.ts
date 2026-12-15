@@ -123,7 +123,7 @@ function afterWake(text: string): string {
  * last word of a real request.
  */
 const CONTINUES =
-  /\b(and|or|but|so|because|since|if|when|while|that|which|who|whose|to|of|in|on|at|by|for|with|from|about|into|onto|over|under|between|through|the|a|an|my|your|his|her|its|our|their|is|are|was|were|be|been|do|does|did|have|has|had|can|could|would|should|will|shall|might|must|like|than|then|as|very|really|just|some|any|all|both|either|neither|e|ou|mas|porque|se|quando|enquanto|que|quem|para|de|do|da|dos|das|no|na|nos|nas|em|sobre|entre|por|com|sem|até|após|antes|meu|minha|seu|sua|nosso|nossa|é|são|era|foi|foram|ser|estar|está|estão|tem|têm|tinha|pode|podem|poderia|deveria|vai|vou|uma|um|uns|umas|o|os|as|a)$/i
+  /\b(and|or|but|so|because|since|if|when|while|that|which|who|whose|to|of|in|on|at|by|for|with|from|about|into|onto|over|under|between|through|the|a|an|my|your|his|her|its|our|their|is|are|was|were|be|been|do|does|did|have|has|had|can|could|would|should|will|shall|might|must|like|than|then|as|very|really|just|some|any|all|both|either|neither|e|ou|mas|porque|se|quando|enquanto|que|quem|para|de|do|da|dos|das|no|na|nos|nas|em|sobre|entre|por|com|sem|ate|apos|antes|meu|minha|seu|sua|nosso|nossa|e|sao|era|foi|foram|ser|estar|esta|estao|tem|tinha|pode|podem|poderia|deveria|vai|vou|uma|um|uns|umas|o|os|as|a)$/i
 
 /** Trailing punctuation a transcriber emits mid-thought. */
 const TRAILS = /[,;:–—-]$/
@@ -177,7 +177,7 @@ function holdFor(text: string): number {
   if (CONTINUES.test(normalisedLastWord)) return CONTINUE_MS
   // One or two words is usually the start of something, not the whole of it —
   // except for the short commands that genuinely are complete.
-  if (words.length <= 2 && !OVERRIDE.test(text)) return CONTINUE_MS
+  if (words.length <= 2 && !OVERRIDE.test(norm(text))) return CONTINUE_MS
   return SETTLE_MS
 }
 
