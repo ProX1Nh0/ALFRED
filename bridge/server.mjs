@@ -39,15 +39,15 @@ import {
 // process variables win, so shell/service configuration remains authoritative.
 try {
   const localEnv = readFileSync(new URL('../.env.local', import.meta.url), 'utf8')
-  for (const line of localEnv.split(/\\r?\\n/)) {
-    const match = line.match(/^\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*(.*?)\\s*$/)
+  for (const line of localEnv.split(/\r?\n/)) {
+    const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/)
     if (!match || process.env[match[1]] !== undefined) continue
     let value = match[2]
     if (
       (value.startsWith('"') && value.endsWith('"')) ||
       (value.startsWith("'") && value.endsWith("'"))
     ) value = value.slice(1, -1)
-    else value = value.replace(/\\s+#.*$/, '')
+    else value = value.replace(/\s+#.*$/, '')
     process.env[match[1]] = value
   }
 } catch {
@@ -60,7 +60,7 @@ const PORT = Number(process.env.JARVIS_BRIDGE_PORT ?? 8787)
 // is read only by this process; it is never sent to the browser or logged.
 const FREELLMAPI_BASE_URL = (process.env.FREELLMAPI_BASE_URL || 'http://127.0.0.1:31415/v1')
   .trim()
-  .replace(/\\/+$/, '')
+  .replace(/\/+$/, '')
 const FREELLMAPI_API_KEY = process.env.FREELLMAPI_API_KEY?.trim() || ''
 
 function freeLlmApiUrl(path) {
@@ -71,7 +71,7 @@ function freeLlmApiUrl(path) {
   if (!['127.0.0.1', 'localhost', '[::1]'].includes(base.hostname)) {
     throw new Error('FreeLLMAPI must be configured on this computer (loopback only).')
   }
-  return new URL(path.replace(/^\\//, ''), `${base.href.replace(/\\/+$/, '')}/`)
+  return new URL(path.replace(/^\//, ''), `${base.href.replace(/\/+$/, '')}/`)
 }
 
 /**
@@ -1206,7 +1206,7 @@ async function runFreeLlmSession(socket, requestedModel) {
         const { value, done } = await reader.read()
         if (done) break
         buffer += decoder.decode(value, { stream: true })
-        const lines = buffer.split(/\\r?\\n/)
+        const lines = buffer.split(/\r?\n/)
         buffer = lines.pop() ?? ''
         let finished = false
         for (const line of lines) {
