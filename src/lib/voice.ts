@@ -78,7 +78,7 @@ const WAKE_DEBOUNCE = 1500
  * indication why. Better a rare false wake than a name that does not answer.
  */
 const WAKE =
-  /\b(?:hey|hi|ok|okay|yo)?\s*(?:alfred|alfred's)\b(?!'s)/i
+  /\b(?:hey|hi|ok|okay|yo|ei|olá|ola|e\s+ai)?\s*(?:alfred|alfred's)\b(?!'s)/i
 
 /** Everything after the wake phrase, which is usually the actual command. */
 function afterWake(text: string): string {
@@ -123,7 +123,7 @@ function afterWake(text: string): string {
  * last word of a real request.
  */
 const CONTINUES =
-  /\b(and|or|but|so|because|since|if|when|while|that|which|who|whose|to|of|in|on|at|by|for|with|from|about|into|onto|over|under|between|through|the|a|an|my|your|his|her|its|our|their|is|are|was|were|be|been|do|does|did|have|has|had|can|could|would|should|will|shall|might|must|like|than|then|as|very|really|just|some|any|all|both|either|neither)$/i
+  /\b(and|or|but|so|because|since|if|when|while|that|which|who|whose|to|of|in|on|at|by|for|with|from|about|into|onto|over|under|between|through|the|a|an|my|your|his|her|its|our|their|is|are|was|were|be|been|do|does|did|have|has|had|can|could|would|should|will|shall|might|must|like|than|then|as|very|really|just|some|any|all|both|either|neither|e|ou|mas|porque|se|quando|enquanto|que|quem|para|de|do|da|dos|das|no|na|nos|nas|em|sobre|entre|por|com|sem|até|após|antes|meu|minha|seu|sua|nosso|nossa|é|são|era|foi|foram|ser|estar|está|estão|tem|têm|tinha|pode|podem|poderia|deveria|vai|vou|uma|um|uns|umas|o|os|as|a)$/i
 
 /** Trailing punctuation a transcriber emits mid-thought. */
 const TRAILS = /[,;:–—-]$/
@@ -257,6 +257,8 @@ function makeAssembler(h: {
 const norm = (s: string) =>
   s
     .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9' ]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
@@ -267,7 +269,7 @@ const norm = (s: string) =>
  * would be the single most infuriating failure this file could have.
  */
 const OVERRIDE =
-  /\b(stop|wait|alfred|cancel|enough|quiet|hold on|shut up|never ?mind|forget it|no)\b/i
+  /\b(stop|wait|alfred|cancel|enough|quiet|hold on|shut up|never ?mind|forget it|no|pare|espera|cancela|chega|silêncio|silencio|calma|para|basta|interrompe|não|nao)\b/i
 
 /**
  * Words too common to be evidence of anything.
@@ -284,7 +286,11 @@ const STOP = new Set(
     'our their what which who how why when where do does did can could would ' +
     'should will shall not no yes if then than as about into over under out up ' +
     'down one two three first second third now here there just very really got ' +
-    'get have has had say said tell me okay ok well right').split(' '),
+    'get have has had say said tell me okay ok well right ' +
+    'e ou mas porque se quando enquanto que quem para de do da dos das no na nos nas ' +
+    'em sobre entre por com sem ate apos antes meu minha seu sua nosso nossa ' +
+    'um uma uns umas o os as ao aos a eu voce ele ela nos eles elas me te lhe ' +
+    'isso esse essa este esta qual onde como tambem nao sim ja aqui ali mais menos').split(' '),
 )
 
 /**
@@ -393,8 +399,8 @@ export async function startVoice(h: VoiceHandlers): Promise<Voice> {
     diag.lastError = 'mic'
     h.onError(
       err instanceof DOMException && err.name === 'NotAllowedError'
-        ? 'Microphone access denied — voice input is unavailable.'
-        : 'No microphone available.',
+        ? 'O acesso ao microfone foi negado. A entrada por voz está indisponível.'
+        : 'Nenhum microfone disponível.',
     )
     return { stop: () => {}, live: () => false }
   }
