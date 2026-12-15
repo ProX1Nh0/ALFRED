@@ -59,7 +59,7 @@ export function ProviderControl() {
   return (
     <div
       className="provider-control"
-      title={models.error || 'Escolha o mecanismo de inteligência do Alfred'}
+      title={models.error || 'Escolha o modelo de inteligência do Alfred'}
       style={{
         position: 'absolute',
         right: 92,
@@ -72,7 +72,7 @@ export function ProviderControl() {
         zIndex: 12,
       }}
     >
-      <span style={{ fontSize: 8, letterSpacing: '0.22em' }}>BRAIN</span>
+      <span style={{ fontSize: 8, letterSpacing: '0.22em' }}>IA</span>
       <select
         aria-label="Modelo de inteligência do Alfred"
         value={value}
@@ -92,7 +92,7 @@ export function ProviderControl() {
           cursor: busy || loading ? 'wait' : 'pointer',
         }}
       >
-        <option value="claude">CLAUDE CODE · TOOLS</option>
+        <option value="claude">CLAUDE CODE · FERRAMENTAS</option>
         {models.models?.map((model) => (
           <option key={model.id} value={`freellmapi:${model.id}`}>
             {model.id}
@@ -100,12 +100,12 @@ export function ProviderControl() {
         ))}
         {!models.configured && (
           <option value="freellmapi:" disabled>
-            FREELLMAPI · CONFIGURE .ENV.LOCAL
+            FREELLMAPI · CONFIGURE O .ENV.LOCAL
           </option>
         )}
         {models.configured && !models.models?.length && (
           <option value="freellmapi:" disabled>
-            FREELLMAPI · {models.error || 'NO MODELS AVAILABLE'}
+            FREELLMAPI · {models.error || 'NENHUM MODELO DISPONÍVEL'}
           </option>
         )}
       </select>
