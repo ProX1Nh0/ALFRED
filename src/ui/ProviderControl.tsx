@@ -23,7 +23,17 @@ export function ProviderControl() {
     })
       .then((res) => res.json())
       .then((data: ModelList) => {
-        if (live) setModels(data)
+        if (!live) return
+        setModels(data)
+        const current = bridgeSelection()
+        if (
+          current.provider === 'freellmapi' &&
+          !data.models?.some((model) => model.id === current.model)
+        ) {
+          const fallback = { provider: 'claude' as const, model: '' }
+          setSelection(fallback)
+          setBridgeSelection(fallback)
+        }
       })
       .catch(() => {
         if (live) setModels({ error: 'Bridge indisponível' })
