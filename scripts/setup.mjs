@@ -75,9 +75,32 @@ try {
   line(info, '~/.claude.json not found yet. It appears once you run `claude` and log in. ALFRED works without any MCP servers.');
 }
 
-// --- ElevenLabs key (env or the elevenlabs MCP entry) --------------------
+// Read local-only settings without printing their values.
+function localEnvValue(name) {
+  try {
+    const raw = readFileSync(join(process.cwd(), '.env.local'), 'utf8')
+    const line = raw.split(/\\r?\\n/).find((item) => {
+      const match = item.match(/^\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*=/)
+      return match && match[1] === name
+    })
+    if (!line) return ''
+    const value = line.slice(line.indexOf('=') + 1).trim()
+    return value.replace(/^(['"])(.*)\\1$/, '$2').replace(/\\s+#.*$/, '')
+  } catch {
+    return ''
+  }
+}
+
+const freeLlmKey = localEnvValue('FREELLMAPI_API_KEY');
+if (freeLlmKey) {
+  line(tick, 'FreeLLMAPI local provider configured — model selector can discover its models.');
+} else {
+  line(info, 'FreeLLMAPI not configured — Claude Code remains the default brain.');
+}
+
+// --- ElevenLabs key (local env, shell env or the elevenlabs MCP entry) ----
 function findElevenLabsKey() {
-  if (process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_API_KEY.trim()) {
+  if (localEnvValue('ELEVENLABS_API_KEY') || (process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_API_KEY.trim())) {
     return 'environment (ELEVENLABS_API_KEY)';
   }
   try {
@@ -99,7 +122,7 @@ const elSource = findElevenLabsKey();
 if (elSource) {
   line(tick, `Premium voice available — ElevenLabs key found via ${elSource}.`);
 } else {
-  line(info, 'No ElevenLabs key found — ALFRED will use browser speech (that is completely fine).');
+  line(info, 'No ElevenLabs key found — Alfred will use browser speech (that is completely fine).');
   line(info, '  Optional: add ELEVENLABS_API_KEY for a better voice and Scribe transcription. The free tier is enough for a demo.');
 }
 
