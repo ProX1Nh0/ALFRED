@@ -162,7 +162,7 @@ const MAX_UNSPOKEN = 220
 // Voice selection
 // ---------------------------------------------------------------------------
 
-const VOICE_PREF_KEY = 'jarvis.voice'
+const VOICE_PREF_KEY = 'alfred.voice'
 
 /**
  * Rank installed voices by how close they are to the character: a British
