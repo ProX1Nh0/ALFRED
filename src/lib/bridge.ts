@@ -305,13 +305,14 @@ function connect(): Promise<WebSocket> {
       attempt = 0
       dispatch(ws)
       settle(null)
-      if (suppressReconnectNotice) suppressReconnectNotice = false
-      else onConnection?.(everConnected ? 'reconnected' : 'open')
       everConnected = true
       if (closeAfterConnect) {
         closeAfterConnect = false
         ws.close(1000, 'Provider changed')
+        return
       }
+      if (suppressReconnectNotice) suppressReconnectNotice = false
+      else onConnection?.(everConnected ? 'reconnected' : 'open')
     }
     ws.onerror = () => {
       /**
