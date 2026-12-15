@@ -522,7 +522,7 @@ function elevenKey() {
   }
 }
 
-const VOICE_ID = process.env.JARVIS_VOICE_ID ?? 'DcvVGfZtC8EI1sb2ryS2'
+const VOICE_ID = process.env.ALFRED_VOICE_ID ?? process.env.JARVIS_VOICE_ID ?? 'DcvVGfZtC8EI1sb2ryS2'
 
 /**
  * Where /file is permitted to read from, and how big a read may get.
