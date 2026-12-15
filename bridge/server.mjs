@@ -1342,7 +1342,6 @@ wss.on('connection', (socket, req) => {
   }
 
   console.log('[jarvis] client connected')
-  console.log('[jarvis] client connected')
 
   // Answer the HUD straight away rather than making it wait for the agent's
   // first turn. Refined later by the real init message.
