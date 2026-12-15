@@ -1,5 +1,5 @@
 /**
- * JARVIS configuration.
+ * ALFRED configuration.
  *
  * Everything here is read from Vite env vars (.env.local) so no secrets are
  * committed. See .env.example for the full list.
@@ -51,7 +51,7 @@ function flag(name: string, raw: unknown, fallback: boolean): boolean {
  *
  *   'bridge' — run `npm run bridge` alongside the app. Authenticates off your
  *              existing Claude Code login (no API key), and every MCP server in
- *              your Claude Code config is available to JARVIS, including local
+ *              your Claude Code config is available to Alfred, including local
  *              ones like higgsfield, elevenlabs, android and playwright.
  *
  *   'direct' — the browser calls the Claude API itself. Nothing to run and it
@@ -149,15 +149,13 @@ export const FAST_MODE = true
 
 /**
  * Wake-word engine.
- *   'speech'    — zero setup, uses the browser's SpeechRecognition to listen for
- *                 "hey jarvis". Chrome/Edge only, audio goes to Google.
- *   'porcupine' — recommended. Runs offline in WASM, "Jarvis" is a built-in
- *                 keyword, far fewer false triggers. Needs a free AccessKey
- *                 from console.picovoice.ai.
+ *
+ * Alfred uses browser speech recognition for the wake phrase. Porcupine's
+ * bundled keyword is "Jarvis", not "Alfred"; selecting it just because an
+ * AccessKey exists would make the rebranded assistant fail to wake. An Alfred
+ * keyword model can be added later if a matching custom model is supplied.
  */
-export const WAKE_ENGINE: 'speech' | 'porcupine' = env.porcupineKey
-  ? 'porcupine'
-  : 'speech'
+export const WAKE_ENGINE: 'speech' | 'porcupine' = 'speech'
 
 // ---------------------------------------------------------------------------
 // MCP servers
