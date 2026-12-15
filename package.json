@@ -1,8 +1,8 @@
 {
-  "name": "jarvis",
+  "name": "alfred",
   "private": true,
   "version": "0.0.0",
-  "description": "A browser voice assistant with an Iron Man holographic interface, driven by Claude Code through a small Node bridge.",
+  "description": "Alfred, a Brazilian Portuguese voice assistant with a holographic interface, powered by Claude Code and local AI providers.",
   "license": "MIT",
   "type": "module",
   "engines": {
