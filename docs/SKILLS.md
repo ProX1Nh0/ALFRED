@@ -40,3 +40,22 @@ A connector is compatible when its vendor exposes one of these interfaces, or wh
 8. OAuth-based cloud and smart-home connectors.
 
 The hosted web application and local-device capabilities are separate trust zones. Vercel can host the web app and server-side orchestration, but it cannot directly open programs or read arbitrary files on a user's computer. Those require a paired, authenticated Device Companion.
+
+## Read-only workspace explorer (implemented)
+
+The local bridge exposes three read-only endpoints:
+
+- `GET /workspace/roots` — lists configured roots by opaque ID, never by absolute path.
+- `GET /workspace/list?root=workspace&path=` — lists one directory.
+- `GET /workspace/read?root=workspace&path=src/index.ts` — reads an allowed text file.
+
+The default root is `JARVIS_WORKSPACE` (by default `~/.jarvis/workspace`). To expose an existing project, explicitly authorize its directory in the local, ignored `.env.local` file:
+
+```dotenv
+JARVIS_SKILLS_ROOTS=C:\\Users\\YourName\\Projects\\MyProject
+JARVIS_FILE_ROOTS=C:\\Users\\YourName\\Projects\\MyProject
+```
+
+Use the same folder for both variables: the first enables the read-only explorer UI; the second lets the Claude Agent SDK file tools inspect that folder. Separate multiple folders with commas. Do not authorize your whole home directory or folders containing credentials.
+
+The explorer omits hidden files, common dependency/build folders and secret filenames; it only reads an allowlist of text/code extensions and files up to 1 MB. It rejects traversal and symlinks that escape an authorized root. This initial interface is read-only: it cannot edit, delete, execute, or upload files.
