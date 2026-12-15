@@ -20,19 +20,19 @@ function line(tag, msg) {
 }
 
 console.log('');
-console.log('ALFRED preflight — checking your machine (nothing is changed)');
+console.log('Verificação inicial do Alfred — conferindo o computador (nada será alterado)');
 console.log('------------------------------------------------------------');
 
 // --- Node version --------------------------------------------------------
 try {
   const major = Number(process.versions.node.split('.')[0]);
   if (Number.isFinite(major) && major >= 20) {
-    line(tick, `Node.js ${process.versions.node} (20+ required).`);
+    line(tick, `Node.js ${process.versions.node} (versão 20 ou superior).`);
   } else {
-    line(warn, `Node.js ${process.versions.node} is below 20. Please upgrade — the bridge needs Node 20 or newer.`);
+    line(warn, `Node.js ${process.versions.node} está abaixo da versão 20. Atualize para executar o bridge.`);
   }
 } catch {
-  line(warn, 'Could not read the Node.js version. ALFRED needs Node 20 or newer.');
+  line(warn, 'Não foi possível ler a versão do Node.js. O Alfred precisa da versão 20 ou superior.');
 }
 
 // --- Claude CLI on PATH ---------------------------------------------------
@@ -41,16 +41,16 @@ try {
   const res = spawnSync('claude', ['--version'], { encoding: 'utf8', timeout: 10000 });
   if (res.status === 0 && res.stdout) {
     claudeFound = true;
-    line(tick, `Claude CLI found: ${res.stdout.trim()}`);
+    line(tick, `Claude CLI encontrado: ${res.stdout.trim()}`);
   }
 } catch {
   // ignore — handled below
 }
 if (!claudeFound) {
-  line(warn, 'Claude CLI not found on your PATH.');
-  line(info, 'Install it: npm install -g @anthropic-ai/claude-code');
+  line(warn, 'Claude CLI não encontrado no PATH.');
+  line(info, 'Instale com: npm install -g @anthropic-ai/claude-code');
   line(info, '  (or the platform installer at https://docs.claude.com/en/docs/claude-code)');
-  line(info, 'Then run `claude` once and complete login. The bridge uses that login — no API key needed.');
+  line(info, 'Depois execute `claude` e conclua o login. O bridge reutiliza essa sessão — não é necessária chave de API.');
 }
 
 // --- ~/.claude.json and MCP servers --------------------------------------
@@ -67,12 +67,12 @@ try {
   const servers = parsed && typeof parsed.mcpServers === 'object' && parsed.mcpServers ? parsed.mcpServers : {};
   mcpCount = Object.keys(servers).length;
   if (mcpCount > 0) {
-    line(tick, `~/.claude.json found with ${mcpCount} MCP server${mcpCount === 1 ? '' : 's'} configured.`);
+    line(tick, `~/.claude.json encontrado com ${mcpCount} servidor${mcpCount === 1 ? '' : 'es'} MCP configurado${mcpCount === 1 ? '' : 's'}.`);
   } else {
-    line(info, '~/.claude.json found, but no MCP servers are configured yet. ALFRED still answers and drives its own interface.');
+    line(info, '~/.claude.json encontrado, mas ainda não há servidores MCP configurados. O Alfred continua respondendo e controlando a própria interface.');
   }
 } catch {
-  line(info, '~/.claude.json not found yet. It appears once you run `claude` and log in. ALFRED works without any MCP servers.');
+  line(info, '~/.claude.json ainda não encontrado. Ele aparece após executar `claude` e entrar na conta. O Alfred funciona mesmo sem servidores MCP.');
 }
 
 // Read local-only settings without printing their values.
@@ -93,9 +93,9 @@ function localEnvValue(name) {
 
 const freeLlmKey = localEnvValue('FREELLMAPI_API_KEY');
 if (freeLlmKey) {
-  line(tick, 'FreeLLMAPI local provider configured — model selector can discover its models.');
+  line(tick, 'Provedor local FreeLLMAPI configurado — o seletor poderá listar os modelos.');
 } else {
-  line(info, 'FreeLLMAPI not configured — Claude Code remains the default brain.');
+  line(info, 'FreeLLMAPI não configurado — Claude Code continua sendo o cérebro padrão.');
 }
 
 // --- ElevenLabs key (local env, shell env or the elevenlabs MCP entry) ----
@@ -120,20 +120,20 @@ function findElevenLabsKey() {
 
 const elSource = findElevenLabsKey();
 if (elSource) {
-  line(tick, `Premium voice available — ElevenLabs key found via ${elSource}.`);
+  line(tick, `Voz premium disponível — chave do ElevenLabs encontrada em ${elSource}.`);
 } else {
-  line(info, 'No ElevenLabs key found — Alfred will use browser speech (that is completely fine).');
-  line(info, '  Optional: add ELEVENLABS_API_KEY for a better voice and Scribe transcription. The free tier is enough for a demo.');
+  line(info, 'Nenhuma chave do ElevenLabs encontrada — Alfred usará a voz do navegador.');
+  line(info, '  Opcional: adicione ELEVENLABS_API_KEY para habilitar a voz e a transcrição Scribe. O plano gratuito já serve para testes.');
 }
 
 // --- How to run ----------------------------------------------------------
 console.log('');
-console.log('To run ALFRED, open two terminals:');
-console.log('  1)  npm run bridge      # the brain (Claude Code, headless)');
-console.log('  2)  npm run dev         # the face (open http://localhost:5173 in Chrome)');
+console.log('Para executar o Alfred, abra dois terminais:');
+console.log('  1)  npm run bridge      # cérebro (Claude Code)');
+console.log('  2)  npm run dev         # interface (abra http://localhost:5173 no Chrome)');
 console.log('');
-console.log('Then click INITIALISE and say "Hey Alfred".');
-console.log('To let ALFRED take real actions (phone, browser, sending), run `npm run bridge:writes` instead of `npm run bridge`.');
+console.log('Depois clique em INICIAR e diga "Alfred".');
+console.log('Para permitir ações reais (celular, navegador e envios), execute `npm run bridge:writes` em vez de `npm run bridge`.');
 console.log('');
 
 process.exit(0);
