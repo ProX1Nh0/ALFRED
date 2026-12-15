@@ -1,4 +1,4 @@
-# J.A.R.V.I.S.
+# A.L.F.R.E.D.
 
 Alfred, a Brazilian Portuguese voice assistant with a holographic interface. Say
 **"Hey Alfred"**, he wakes, listens, and does real things through your tools —
@@ -10,7 +10,7 @@ run headless as a library.
 account, no cloud bill — the brain runs on your existing Claude Code login, and
 the heavy work (the model itself) runs on Anthropic's servers, so even a low-end
 laptop only has to draw the interface. **ElevenLabs is an optional add-on** that
-gives JARVIS a much better voice and sharper hearing; without it he speaks and
+gives ALFRED a much better voice and sharper hearing; without it he speaks and
 listens through the browser's own speech, and everything still works.
 
 ---
@@ -30,7 +30,7 @@ can have — Node.js and Chrome. That's the whole list.
 - **Google Chrome or Microsoft Edge**, in a **real browser window** — not an
   embedded preview pane. Preview panes (including the one inside editors and
   Claude Code) block microphone access, so the page loads and looks right but
-  never hears you. JARVIS also needs WebGL, which these browsers provide.
+  never hears you. ALFRED also needs WebGL, which these browsers provide.
 - **Optional: an ElevenLabs API key** — a good add-on, not a requirement. It
   gives a better voice and sharper transcription; the free tier is plenty for a
   demo. Without it, everything runs on the browser's own speech.
@@ -78,13 +78,13 @@ open http://localhost:5173
 Click **INITIALISE**, allow the microphone when asked, and say **"Hey Alfred"**.
 
 > It has to be a real browser window. Embedded preview panes block the
-> microphone, so JARVIS will look perfectly alive and simply never respond.
+> microphone, so ALFRED will look perfectly alive and simply never respond.
 
 ---
 
 ## How it works
 
-JARVIS is two processes. The browser is the face and the voice; the bridge is
+ALFRED is two processes. The browser is the face and the voice; the bridge is
 the brain and the hands.
 
 ```
@@ -110,7 +110,27 @@ existing Claude Code login: no API key, billed to that same Claude account.
 
 **The model.** `claude-opus-5` at effort `medium` by default. Override with the
 `JARVIS_MODEL` and `JARVIS_EFFORT` environment variables. On startup the bridge
-prints its choice, e.g. `[jarvis] model claude-opus-5 · effort medium`.
+prints its choice, e.g. `[alfred] model claude-opus-5 · effort medium`.
+
+### Local FreeLLMAPI provider
+
+Alfred also includes a server-side connection point for the FreeLLMAPI desktop
+app. Its model-list endpoint is proxied by the local bridge, so the unified API
+key stays in the ignored `.env.local` file and is never exposed to the browser.
+
+Set these values in your local `.env.local` file:
+
+```dotenv
+FREELLMAPI_BASE_URL=http://127.0.0.1:31415/v1
+FREELLMAPI_API_KEY=your-local-key
+```
+
+The bridge validates that the provider URL points to loopback and exposes the
+available model IDs at `http://localhost:8787/providers/freellmapi/models`.
+The FreeLLMAPI desktop app must be running on the same computer. Claude Code
+remains the active, tool-enabled agent; model selection and chat routing are
+being added separately, so this discovery endpoint does not yet switch the
+conversation engine.
 
 ### The voice pipeline
 
@@ -118,7 +138,7 @@ The loop is designed so that nothing silently dies and barge-in feels natural.
 
 - **Detection is local.** An energy-based voice-activity detector
   (`src/lib/vad.ts`) decides when you are speaking. It is instant, cannot quietly
-  fail, and is what makes **barge-in** work — speak while JARVIS is talking and he
+  fail, and is what makes **barge-in** work — speak while ALFRED is talking and he
   stops.
 - **Transcription has two tiers, chosen automatically at boot.** The browser asks
   the bridge `/health` and picks the best available:
@@ -139,7 +159,7 @@ ElevenLabs key) once at boot and picks the engines.
 
 ## What Alfred can do
 
-Beyond answering, JARVIS reaches every MCP server in your Claude Code
+Beyond answering, ALFRED reaches every MCP server in your Claude Code
 configuration, and can drive his own interface.
 
 ### Your tools
@@ -166,9 +186,9 @@ A few things you can say:
 > but the CLI fetches them on its own and they join the session from the second
 > turn. The bridge keeps them out by default; set `JARVIS_ACCOUNT_CONNECTORS=1`
 > to let them in, and `JARVIS_MCP_SERVERS` to choose which `~/.claude.json`
-> servers JARVIS gets.
+> servers ALFRED gets.
 
-### JARVIS controls the interface
+### ALFRED controls the interface
 
 He drives the UI through MCP tools the bridge exposes:
 
@@ -185,7 +205,7 @@ command.
 
 ### The heads-up display
 
-JARVIS authors panels with a `display` tool against a fixed `.hud-*` design
+ALFRED authors panels with a `display` tool against a fixed `.hud-*` design
 system. The browser sanitises the markup (DOMPurify, a class allowlist and a
 strict CSP) before rendering. Rich media works — images, `<video>`, and
 YouTube/Vimeo embeds. Remote images and video are fetched **server-side** through
@@ -239,7 +259,7 @@ Everything is optional in bridge mode. Frontend settings live in `.env.local`
 | `JARVIS_DISABLE` | none | Comma-separated capabilities to leave out: `browser`, `camera`, `interface` |
 | `JARVIS_ALLOWED_ORIGINS` | local dev | Extra WebSocket origins to accept |
 | `JARVIS_ALLOW_NO_ORIGIN` | off | Accept connections with no `Origin` header |
-| `JARVIS_WORKSPACE` | `~/.jarvis/workspace` | The agent's working directory; file tools are confined to it and the temp directory |
+| `JARVIS_WORKSPACE` | `~/.alfred/workspace` | The agent's working directory; file tools are confined to it and the temp directory |
 | `JARVIS_FILE_ROOTS` | none | Extra folders the file tools and the `/file` endpoint may use |
 | `JARVIS_KEEP_TRANSCRIPTS` | off | `1` keeps the SDK's session transcripts in `~/.claude/projects` |
 | `JARVIS_CLAUDE_EXECUTABLE` | bundled CLI | Run the agent through this executable instead, e.g. a sandbox wrapper that execs the real CLI |
@@ -283,7 +303,7 @@ settings and any global `bypassPermissions` cannot override it.
 
 A `PreToolUse` hook applies that policy to every call, including the reads the
 Claude Code CLI would otherwise approve by itself. In read-only mode the agent
-has no shell, and its file tools reach only its workspace (`~/.jarvis/workspace`),
+has no shell, and its file tools reach only its workspace (`~/.alfred/workspace`),
 the temp directory and any folders in `JARVIS_FILE_ROOTS`. Paths that hold
 credentials, such as `~/.ssh`, `~/.claude` and `.env` files, stay refused even
 inside those folders.
@@ -300,7 +320,7 @@ PowerShell too. With `npm start`, use `npm start -- --writes`. Writes add `Bash`
 `Write`, `Edit` and `NotebookEdit` to the agent's tools. The file tools stay
 inside the same folders; the shell can reach anything your user account can.
 
-> Read `decideTool()` before you do. *"Hey Jarvis, clean up my downloads folder"*
+> Read `decideTool()` before you do. *"Hey Alfred, clean up my downloads folder"*
 > means something rather different with writes enabled.
 
 ---
