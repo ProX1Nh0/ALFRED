@@ -93,6 +93,11 @@ export function ProviderControl() {
             FREELLMAPI · CONFIGURE .ENV.LOCAL
           </option>
         )}
+        {models.configured && !models.models?.length && (
+          <option value="freellmapi:" disabled>
+            FREELLMAPI · {models.error || 'NO MODELS AVAILABLE'}
+          </option>
+        )}
       </select>
     </div>
   )
