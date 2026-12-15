@@ -28,6 +28,7 @@ import { isAbsolute, join, relative, resolve as resolvePath } from 'node:path'
 import { openRemote, proxyError, vetTarget, PROXY_UA } from './net.mjs'
 import { probeUrl, renderPage } from './page.mjs'
 import { listSkills } from './skills.mjs'
+import { listWorkspaceRoots, listWorkspaceEntries, readWorkspaceFile } from './workspace.mjs'
 import {
   builtinTools,
   checkToolUse,
@@ -761,6 +762,31 @@ const handleRequest = async (req, res) => {
       skills: listSkills(),
       connectionTypes: ['mcp', 'rest', 'openapi', 'oauth2', 'webhook', 'browser', 'device-companion'],
     }))
+  }
+
+  // Read-only workspace explorer. Roots are limited to the dedicated workspace
+  // and folders explicitly listed in JARVIS_SKILLS_ROOTS.
+  if (req.method === 'GET' && req.url.startsWith('/workspace/')) {
+    try {
+      const url = new URL(req.url, 'http://localhost')
+      let payload
+      if (url.pathname === '/workspace/roots') {
+        payload = { roots: await listWorkspaceRoots() }
+      } else if (url.pathname === '/workspace/list') {
+        payload = await listWorkspaceEntries(url.searchParams.get('root') || 'workspace', url.searchParams.get('path') || '')
+      } else if (url.pathname === '/workspace/read') {
+        payload = await readWorkspaceFile(url.searchParams.get('root') || 'workspace', url.searchParams.get('path') || '')
+      } else {
+        res.writeHead(404, cors)
+        return res.end('not found')
+      }
+      res.writeHead(200, { ...cors, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' })
+      return res.end(JSON.stringify(payload))
+    } catch (err) {
+      const status = Number.isInteger(err?.status) ? err.status : 500
+      res.writeHead(status, { ...cors, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
+      return res.end(JSON.stringify({ error: status === 500 ? 'Falha ao acessar a pasta autorizada.' : err.message }))
+    }
   }
 
   if (req.method === 'GET' && req.url === '/providers/freellmapi/models') {
