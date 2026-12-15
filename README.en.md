@@ -1,4 +1,6 @@
-# A.L.F.R.E.D.
+# A.L.F.R.E.D. — Original English Reference
+
+> Preserved English reference from the original upstream project. It may contain legacy JARVIS labels or older setup notes. For the current Alfred project, use [README.md](./README.md).
 
 Alfred, a Brazilian Portuguese voice assistant with a holographic interface. Say
 **"Hey Alfred"**, he wakes, listens, and does real things through your tools —
