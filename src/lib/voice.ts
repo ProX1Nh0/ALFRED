@@ -611,7 +611,7 @@ function startBrowserVoice(h: VoiceHandlers): Voice {
   const Ctor =
     (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition
   if (!Ctor) {
-    h.onError('This browser has no speech recognition — use Chrome or Edge, or add an ElevenLabs key.')
+    h.onError('Este navegador não oferece reconhecimento de voz. Use Chrome ou Edge, ou configure uma chave do ElevenLabs.')
     return { stop: () => {}, live: () => false }
   }
 
@@ -781,7 +781,7 @@ function startBrowserVoice(h: VoiceHandlers): Voice {
       if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
         stopped = true
         diag.running = false
-        h.onError('Microphone access was refused — voice input is unavailable.')
+        h.onError('O acesso ao microfone foi recusado. A entrada por voz está indisponível.')
       }
     }
     rec.onend = () => {
