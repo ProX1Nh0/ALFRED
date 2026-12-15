@@ -1,4 +1,5 @@
 import type { AskHandlers } from './anthropic'
+import { addLog, setBridgeBacklog } from './logs'
 import type { Blade, Panel } from '../store'
 import { BRIDGE_WS_URL } from '../config'
 
@@ -34,7 +35,11 @@ type Frame = {
   mode?: string
   seconds?: number
   when?: string
+  /** On a `working` frame: whether a tool is running right now. */
+  running?: boolean
   servers?: Array<string | { name?: string }>
+  line?: { at?: number; time: string; level: 'log' | 'warn' | 'error'; text: string }
+  lines?: Array<{ at?: number; time: string; level: 'log' | 'warn' | 'error'; text: string }>
 }
 
 /** Every question gets an id so its answer can be told from anyone else's. */
@@ -203,6 +208,10 @@ function dispatch(ws: WebSocket) {
           .then(reply)
           .catch((err) => reply({ error: String(err?.message ?? err) }))
       }
+    } else if (msg.type === 'log' && msg.line) {
+      addLog({ ...msg.line, source: 'bridge' })
+    } else if (msg.type === 'logs' && Array.isArray(msg.lines)) {
+      setBridgeBacklog(msg.lines)
     } else if (msg.type === 'ui' && msg.op) {
       // A `ui` frame with no args is normal — reset and clear take none — so an
       // absent args object is an empty one, not a reason to drop the command.
@@ -310,6 +319,13 @@ export async function warmBridge(): Promise<void> {
  */
 const IDLE_TIMEOUT_MS = 120_000
 
+/**
+ * While the bridge reports a tool running, it allows that tool ten minutes
+ * before calling the turn stalled. This side waits a little longer, so the
+ * bridge's own recovery — which says what happened — always speaks first.
+ */
+const TOOL_TIMEOUT_MS = 10.5 * 60_000
+
 /** The turn in flight, so a barge-in can settle it locally. */
 let pending: { finish: (fallback?: string) => void } | null = null
 
@@ -395,16 +411,19 @@ export async function ask(
       reject(err)
     }
 
+    let toolRunning = false
     const arm = () => {
       clearTimeout(timer)
       timer = window.setTimeout(() => {
         fail(new Error('The bridge went quiet — that turn was lost, sir.'))
-      }, IDLE_TIMEOUT_MS)
+      }, toolRunning ? TOOL_TIMEOUT_MS : IDLE_TIMEOUT_MS)
     }
 
     const onMessage = (e: MessageEvent) => {
-      // Any frame at all is proof of life, including ones this turn ignores.
-      arm()
+      // Any frame at all is proof of life, including ones this turn ignores —
+      // except log lines, which the bridge writes whether or not this turn is
+      // getting anywhere.
+      if (!String(e.data).startsWith('{"type":"log')) arm()
 
       let msg: Frame
       try {
@@ -438,6 +457,11 @@ export async function ask(
             if (!msg.name) break
             tools.push(msg.name)
             handlers.onTool(prettyToolName(msg.name))
+            break
+
+          case 'working':
+            toolRunning = msg.running === true
+            arm()
             break
 
           case 'done':
