@@ -6,21 +6,20 @@ searches the web, generates images, drives your phone, reads your mail. The face
 is a web page (React + Vite + Three.js + custom GLSL). The brain is Claude Code,
 run headless as a library.
 
-**Claude Code is the default brain.** No API keys, no OpenAI
-account, no cloud bill — the brain runs on your existing Claude Code login, and
-the heavy work (the model itself) runs on Anthropic's servers, so even a low-end
-laptop only has to draw the interface. **ElevenLabs is an optional add-on** that
-gives ALFRED a much better voice and sharper hearing; without it he speaks and
-listens through the browser's own speech, and everything still works.
+**Claude Code is the default brain**, using the login already configured on
+your computer. You can also choose compatible models from the FreeLLMAPI
+desktop app; its API key stays in the local, ignored `.env.local` file. No
+Anthropic API key is needed for Claude Code mode. **ElevenLabs is an optional
+voice add-on**; without its key Alfred uses the browser's speech services.
 
 ---
 
 ## Requirements
 
-**In one line:** a Claude Code subscription, plus two free things every computer
-can have — Node.js and Chrome. That's the whole list.
+**For Claude mode:** Claude Code logged in, Node.js and Chrome. FreeLLMAPI and
+ElevenLabs are optional add-ons.
 
-- **Claude Code, installed and logged in** — this is the only account you need.
+- **Claude Code, installed and logged in** — required for the default Claude brain. If you choose FreeLLMAPI instead, its desktop app must be running.
   Install it with the official method — `npm install -g @anthropic-ai/claude-code`,
   or the platform installer at <https://docs.claude.com/en/docs/claude-code> —
   then run `claude` once and complete login. The bridge reuses that login. **No
@@ -31,7 +30,7 @@ can have — Node.js and Chrome. That's the whole list.
   embedded preview pane. Preview panes (including the one inside editors and
   Claude Code) block microphone access, so the page loads and looks right but
   never hears you. ALFRED also needs WebGL, which these browsers provide.
-- **Optional: an ElevenLabs API key** — a good add-on, not a requirement. It
+- **Optional: FreeLLMAPI desktop app and unified API key** — enables the local model selector. Keep the key in `.env.local`; never commit it.\n- **Optional: an ElevenLabs API key** — a good add-on, not a requirement. It
   gives a better voice and sharper transcription; the free tier is plenty for a
   demo. Without it, everything runs on the browser's own speech.
 
