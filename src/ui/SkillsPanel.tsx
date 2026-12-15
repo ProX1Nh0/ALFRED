@@ -59,9 +59,8 @@ const approvalNames: Record<string, string> = {
 
 const panelStyle: React.CSSProperties = {
   position: 'fixed',
-  top: '50%',
+  top: '11vh',
   right: 'clamp(18px, 6vw, 92px)',
-  transform: 'translateY(-50%)',
   width: 'min(510px, calc(100vw - 36px))',
   maxHeight: 'min(78vh, 760px)',
   overflow: 'hidden',
@@ -135,7 +134,7 @@ export function SkillsPanel() {
         aria-controls="alfred-skills-panel"
         style={{
           position: 'absolute',
-          right: 92,
+          right: 'clamp(18px, 6vw, 92px)',
           bottom: 68,
           zIndex: 13,
           pointerEvents: 'auto',
