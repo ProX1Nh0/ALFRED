@@ -143,8 +143,8 @@ const CameraView = memo(function CameraView() {
       .catch((err: DOMException) =>
         failed_(
           err?.name === 'NotAllowedError'
-            ? 'Camera access is not permitted.'
-            : `The camera could not be opened: ${err?.message ?? err}`,
+            ? 'O acesso à câmera não foi permitido.'
+            : `Não foi possível abrir a câmera: ${err?.message ?? err}`,
         ),
       )
     return () => {
