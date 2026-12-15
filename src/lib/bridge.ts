@@ -68,6 +68,7 @@ function readSelection(): BridgeSelection {
 }
 
 let selection = readSelection()
+let suppressReconnectNotice = false
 
 export function bridgeSelection(): BridgeSelection {
   return { ...selection }
@@ -82,6 +83,7 @@ export function setBridgeSelection(next: BridgeSelection): void {
   try { localStorage.setItem(SELECTION_KEY, JSON.stringify(selection)) } catch {
     // The in-memory selection still works for this page.
   }
+  suppressReconnectNotice = true
   if (socket && socket.readyState < WebSocket.CLOSING) socket.close(1000, 'Provider changed')
 }
 
@@ -295,7 +297,8 @@ function connect(): Promise<WebSocket> {
       attempt = 0
       dispatch(ws)
       settle(null)
-      onConnection?.(everConnected ? 'reconnected' : 'open')
+      if (suppressReconnectNotice) suppressReconnectNotice = false
+      else onConnection?.(everConnected ? 'reconnected' : 'open')
       everConnected = true
     }
     ws.onerror = () => {
@@ -327,7 +330,7 @@ function connect(): Promise<WebSocket> {
       settle(new Error('The bridge closed the connection.'))
       if (socket === ws) {
         socket = null
-        onConnection?.('lost')
+        if (!suppressReconnectNotice) onConnection?.('lost')
         scheduleReconnect()
       }
     }
