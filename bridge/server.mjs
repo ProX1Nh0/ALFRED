@@ -1060,6 +1060,7 @@ const handleRequest = async (req, res) => {
             : 'webm'
       const form = new FormData()
       form.append('model_id', 'scribe_v1')
+      form.append('language_code', 'por')
       form.append(
         'file',
         new Blob([Buffer.concat(chunks)], { type }),
