@@ -128,12 +128,11 @@ if (elSource) {
 
 // --- How to run ----------------------------------------------------------
 console.log('');
-console.log('Para executar o Alfred, abra dois terminais:');
-console.log('  1)  npm run bridge      # cérebro (Claude Code)');
-console.log('  2)  npm run dev         # interface (abra http://localhost:5173 no Chrome)');
+console.log('Para iniciar o Alfred, execute na pasta do projeto:');
+console.log('  npm start');
 console.log('');
-console.log('Depois clique em INICIAR e diga "Alfred".');
-console.log('Para permitir ações reais (celular, navegador e envios), execute `npm run bridge:writes` em vez de `npm run bridge`.');
+console.log('Abra http://localhost:5173 no Chrome ou Edge, clique em INICIAR e diga "Alfred".');
+console.log('Para permitir ações reais, use `npm start -- --writes` somente após revisar bridge/policy.mjs.');
 console.log('');
 
 process.exit(0);
