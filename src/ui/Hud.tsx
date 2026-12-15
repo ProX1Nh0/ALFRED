@@ -10,7 +10,7 @@ import { GestureGuide } from './GestureGuide'
 const statusText: Record<Phase, string> = {
   offline: 'OFFLINE',
   boot: 'INITIALISING',
-  dormant: 'STANDBY — SAY “HEY JARVIS”',
+  dormant: 'STANDBY — SAY “HEY ALFRED”',
   waking: 'ONLINE',
   listening: 'LISTENING',
   thinking: 'PROCESSING',
@@ -57,7 +57,7 @@ function scramble(s: string, seed: number) {
 }
 
 /**
- * JARVIS's lines, arriving the way a computer would produce them.
+ * ALFRED's lines, arriving the way a computer would produce them.
  *
  * The hard part is not the effect, it is that the text underneath is *live*.
  * The store appends a token at a time, so this component re-renders dozens of
@@ -160,7 +160,7 @@ export function Hud() {
   const looking = useStore((s) => s.looking)
   const ui = useStore((s) => s.ui)
 
-  // accentFor folds JARVIS's overrides in over the phase colour, so one
+  // accentFor folds ALFRED's overrides in over the phase colour, so one
   // variable on the root carries a theme change into every .hud-* rule without
   // a single component knowing a theme exists.
   const colour = accentFor(phase, ui)
@@ -190,8 +190,8 @@ export function Hud() {
       <header className="hud-top">
         {ui.chrome.brand && (
           <div className="brand">
-            <span className="brand-mark">J.A.R.V.I.S.</span>
-            <span className="brand-sub">Just A Rather Very Intelligent System</span>
+            <span className="brand-mark">A.L.F.R.E.D.</span>
+            <span className="brand-sub">KAUÃ ENTERPRISES</span>
           </div>
         )}
 
@@ -273,7 +273,7 @@ export function Hud() {
                 exit={{ opacity: 0 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 32 }}
               >
-                <span className="log-who">{t.role === 'user' ? 'YOU' : 'JARVIS'}</span>
+                <span className="log-who">{t.role === 'user' ? 'YOU' : 'ALFRED'}</span>
                 {/* Only his half decodes. What the user said was never
                     transmitted from anywhere — dressing it up as machine
                     output would be a lie about where the words came from. */}
