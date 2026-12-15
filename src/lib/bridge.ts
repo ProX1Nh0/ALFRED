@@ -305,6 +305,7 @@ function connect(): Promise<WebSocket> {
       attempt = 0
       dispatch(ws)
       settle(null)
+      const wasConnected = everConnected
       everConnected = true
       if (closeAfterConnect) {
         closeAfterConnect = false
@@ -312,7 +313,7 @@ function connect(): Promise<WebSocket> {
         return
       }
       if (suppressReconnectNotice) suppressReconnectNotice = false
-      else onConnection?.(everConnected ? 'reconnected' : 'open')
+      else onConnection?.(wasConnected ? 'reconnected' : 'open')
     }
     ws.onerror = () => {
       /**
