@@ -7,6 +7,8 @@ import { Effects } from './Effects'
 import { Pointer } from './Pointer'
 import { GestureGuide } from './GestureGuide'
 import { ProviderControl } from './ProviderControl'
+import { SkillsPanel } from './SkillsPanel'
+import { WorkspacePanel } from './WorkspacePanel'
 import { BACKEND } from '../config'
 
 const statusText: Record<Phase, string> = {
@@ -313,6 +315,8 @@ export function Hud() {
       {error && <div className="error">{error}</div>}
 
       {BACKEND === 'bridge' && <ProviderControl />}
+      {BACKEND === 'bridge' && <SkillsPanel />}
+      {BACKEND === 'bridge' && <WorkspacePanel />}
 
       <footer className="hud-bottom">
         <span className="hint">
