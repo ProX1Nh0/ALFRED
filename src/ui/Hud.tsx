@@ -6,6 +6,7 @@ import { BladeSweep, Blades } from './Blades'
 import { Effects } from './Effects'
 import { Pointer } from './Pointer'
 import { GestureGuide } from './GestureGuide'
+import { ProviderControl } from './ProviderControl'
 
 const statusText: Record<Phase, string> = {
   offline: 'OFFLINE',
@@ -309,6 +310,8 @@ export function Hud() {
       {ui.chrome.suggestions && <Suggestions />}
 
       {error && <div className="error">{error}</div>}
+
+      <ProviderControl />
 
       <footer className="hud-bottom">
         <span className="hint">
