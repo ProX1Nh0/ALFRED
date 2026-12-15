@@ -132,7 +132,7 @@ const newId = () =>
  *  that woke him as "travis" gets that word sent on to the model as a question. */
 const NAME = '(?:alfred|alfred\'s)'
 /** A bare vocative — "Alfred", "hey alfred" — with nothing asked. */
-, 'i')
+const BARE_NAME = new RegExp(`^(?:hey|hi|ok|okay|yo|ei|olá|ola|e aí)?\\s*${NAME}[\\s,.!?]*$`, 'i')
 /** A leading vocative on a real command: "Alfred, what's the weather". */
 const LEADING_NAME = new RegExp(`^(?:hey|hi|ok|okay|yo|ei|olá|ola|e aí)?\\s*${NAME}\\b[\\s,.:!?-]*`, 'i')
 
