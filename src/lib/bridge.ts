@@ -35,6 +35,8 @@ type Frame = {
   seconds?: number
   when?: string
   servers?: Array<string | { name?: string }>
+  provider?: 'claude' | 'freellmapi'
+  model?: string
 }
 
 /** Every question gets an id so its answer can be told from anyone else's. */
@@ -42,6 +44,46 @@ let askSeq = 0
 
 let socket: WebSocket | null = null
 let connecting: Promise<WebSocket> | null = null
+
+export type BridgeSelection = {
+  provider: 'claude' | 'freellmapi'
+  model: string
+}
+
+const SELECTION_KEY = 'alfred.provider-selection'
+
+function readSelection(): BridgeSelection {
+  try {
+    const raw = localStorage.getItem(SELECTION_KEY)
+    if (raw) {
+      const value = JSON.parse(raw)
+      if (value?.provider === 'freellmapi' && typeof value.model === 'string') {
+        return { provider: 'freellmapi', model: value.model }
+      }
+    }
+  } catch {
+    // Storage can be unavailable in private or restricted browser contexts.
+  }
+  return { provider: 'claude', model: '' }
+}
+
+let selection = readSelection()
+
+export function bridgeSelection(): BridgeSelection {
+  return { ...selection }
+}
+
+/** Switch provider on the next socket session; an active turn should be finished first. */
+export function setBridgeSelection(next: BridgeSelection): void {
+  selection = {
+    provider: next.provider === 'freellmapi' ? 'freellmapi' : 'claude',
+    model: next.provider === 'freellmapi' ? next.model.slice(0, 200) : '',
+  }
+  try { localStorage.setItem(SELECTION_KEY, JSON.stringify(selection)) } catch {
+    // The in-memory selection still works for this page.
+  }
+  if (socket && socket.readyState < WebSocket.CLOSING) socket.close(1000, 'Provider changed')
+}
 
 /** Server names reported by the bridge, for the HUD readout. */
 let servers: string[] = []
@@ -218,7 +260,14 @@ function connect(): Promise<WebSocket> {
   firstReady = deferred()
 
   connecting = new Promise<WebSocket>((resolve, reject) => {
-    const ws = new WebSocket(BRIDGE_WS_URL)
+    const target = new URL(BRIDGE_WS_URL)
+    target.searchParams.set('provider', selection.provider)
+    if (selection.provider === 'freellmapi' && selection.model) {
+      target.searchParams.set('model', selection.model)
+    } else {
+      target.searchParams.delete('model')
+    }
+    const ws = new WebSocket(target.toString())
     let settled = false
 
     /**
