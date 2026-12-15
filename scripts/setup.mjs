@@ -101,7 +101,7 @@ if (freeLlmKey) {
 // --- ElevenLabs key (local env, shell env or the elevenlabs MCP entry) ----
 function findElevenLabsKey() {
   if (localEnvValue('ELEVENLABS_API_KEY') || (process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_API_KEY.trim())) {
-    return 'environment (ELEVENLABS_API_KEY)';
+    return 'variável de ambiente (ELEVENLABS_API_KEY)';
   }
   try {
     const raw = readFileSync(claudeJsonPath, 'utf8');
@@ -110,7 +110,7 @@ function findElevenLabsKey() {
     const el = servers.elevenlabs;
     const env = el && el.env ? el.env : {};
     if (env.ELEVENLABS_API_KEY && String(env.ELEVENLABS_API_KEY).trim()) {
-      return 'the elevenlabs MCP server in ~/.claude.json';
+      return 'servidor MCP elevenlabs em ~/.claude.json';
     }
   } catch {
     // ignore — no key discoverable
