@@ -100,7 +100,7 @@ async function openCamera(): Promise<HTMLVideoElement> {
     await firstFrame(el)
     if (holders === 0) {
       // Everyone let go while the camera was still starting.
-      throw new Error('the camera was released before it opened')
+      throw new Error('a câmera foi liberada antes de abrir')
     }
     stream = s
     video = el
@@ -185,10 +185,10 @@ const toJpeg = (canvas: HTMLCanvasElement, q = 0.82) => {
 
 /** One frame, full size. */
 export function grabFrame(): { data: string; mimeType: string } {
-  if (!video?.videoWidth) throw new Error('the camera is not ready')
+  if (!video?.videoWidth) throw new Error('a câmera ainda não está pronta')
   const canvas = document.createElement('canvas')
   if (!drawTo(canvas, video.videoWidth, video.videoHeight)) {
-    throw new Error('could not read the camera frame')
+    throw new Error('não foi possível capturar a imagem da câmera')
   }
   return toJpeg(canvas)
 }
@@ -248,7 +248,7 @@ function contactSheet(
   canvas.width = cols * CELL_W
   canvas.height = rows * CELL_H
   const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('could not build the grid')
+  if (!ctx) throw new Error('não foi possível montar a grade de imagens')
 
   ctx.fillStyle = '#000'
   ctx.fillRect(0, 0, canvas.width, canvas.height)
@@ -308,7 +308,7 @@ export async function watchAhead(
     }
     if (i < frames - 1) await new Promise((r) => setTimeout(r, gap))
   }
-  if (!shots.length) throw new Error('no frames were captured')
+  if (!shots.length) throw new Error('nenhum quadro foi capturado')
   return contactSheet(shots, started)
 }
 
