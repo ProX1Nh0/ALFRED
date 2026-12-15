@@ -84,9 +84,15 @@ export function setBridgeSelection(next: BridgeSelection): void {
   try { localStorage.setItem(SELECTION_KEY, JSON.stringify(selection)) } catch {
     // The in-memory selection still works for this page.
   }
-  suppressReconnectNotice = true
-  if (socket && socket.readyState < WebSocket.CLOSING) socket.close(1000, 'Provider changed')
-  else if (connecting) closeAfterConnect = true
+  if (socket && socket.readyState < WebSocket.CLOSING) {
+    suppressReconnectNotice = true
+    socket.close(1000, 'Provider changed')
+  } else if (connecting) {
+    suppressReconnectNotice = true
+    closeAfterConnect = true
+  } else {
+    suppressReconnectNotice = false
+  }
 }
 
 /** Server names reported by the bridge, for the HUD readout. */
