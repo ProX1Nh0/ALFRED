@@ -222,7 +222,7 @@ export function Hud() {
           ))}
           <div className="rail-item">
             <span className="tick" />
-            Web
+            INTERNET
           </div>
         </aside>
       )}
