@@ -482,7 +482,7 @@ export default function App() {
           if (voicePoll.current) clearInterval(voicePoll.current)
           voicePoll.current = null
         } else if (p > 0 && p < 1) {
-          store.getState().setBootNote(`voice ${Math.round(p * 100)}%`)
+          store.getState().setBootNote(`voz ${Math.round(p * 100)}%`)
         }
       }, 200)
     }
