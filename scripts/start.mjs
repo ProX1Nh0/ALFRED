@@ -108,7 +108,7 @@ const port = process.env.PORT
 const bridgeEnv = {}
 if (port) {
   bridgeEnv.JARVIS_ALLOWED_ORIGINS = `http://localhost:${port},http://127.0.0.1:${port}`
-  console.log(`  serving the face on port ${port}; the bridge will accept it.\n`)
+  console.log(`  interface na porta ${port}; o bridge aceitará essa origem.\n`)
 }
 
 vendorWasm()
