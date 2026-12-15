@@ -69,6 +69,7 @@ function readSelection(): BridgeSelection {
 
 let selection = readSelection()
 let suppressReconnectNotice = false
+let closeAfterConnect = false
 
 export function bridgeSelection(): BridgeSelection {
   return { ...selection }
@@ -85,6 +86,7 @@ export function setBridgeSelection(next: BridgeSelection): void {
   }
   suppressReconnectNotice = true
   if (socket && socket.readyState < WebSocket.CLOSING) socket.close(1000, 'Provider changed')
+  else if (connecting) closeAfterConnect = true
 }
 
 /** Server names reported by the bridge, for the HUD readout. */
@@ -300,6 +302,10 @@ function connect(): Promise<WebSocket> {
       if (suppressReconnectNotice) suppressReconnectNotice = false
       else onConnection?.(everConnected ? 'reconnected' : 'open')
       everConnected = true
+      if (closeAfterConnect) {
+        closeAfterConnect = false
+        ws.close(1000, 'Provider changed')
+      }
     }
     ws.onerror = () => {
       /**
