@@ -86,9 +86,12 @@ body::after {
 
 .brand-mark {
   display: block;
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: 0.42em;
+  font-size: 18px;
+  font-weight: 300;
+  letter-spacing: 0.58em;
+  text-indent: 0.58em;
+  line-height: 1.25;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 35%, transparent), 0 0 30px color-mix(in srgb, var(--accent) 65%, transparent);
   text-shadow: 0 0 22px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 
