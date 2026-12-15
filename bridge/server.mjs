@@ -1328,7 +1328,20 @@ const RESULT_FAILURES = {
   default: 'The turn ended without an answer.',
 }
 
-wss.on('connection', (socket) => {
+wss.on('connection', (socket, req) => {
+  const connectionUrl = new URL(req.url ?? '/', 'http://localhost')
+  if (connectionUrl.searchParams.get('provider') === 'freellmapi') {
+    const selectedModel = connectionUrl.searchParams.get('model') ?? ''
+    if (selectedModel.length > 200) {
+      socket.close(1008, 'Invalid model selection')
+      return
+    }
+    console.log('[alfred] FreeLLMAPI client connected')
+    void runFreeLlmSession(socket, selectedModel)
+    return
+  }
+
+  console.log('[jarvis] client connected')
   console.log('[jarvis] client connected')
 
   // Answer the HUD straight away rather than making it wait for the agent's
