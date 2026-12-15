@@ -26,7 +26,7 @@ async function rootFor(id) {
 }
 
 async function safePath(root, requested = '') {
-  if (typeof requested !== 'string' || requested.includes('\\0') || isAbsolute(requested)) {
+  if (typeof requested !== 'string' || requested.includes('\0') || isAbsolute(requested)) {
     throw Object.assign(new Error('Caminho inválido.'), { status: 400 })
   }
   const candidate = resolve(root.realPath, requested || '.')
@@ -85,6 +85,6 @@ export async function readWorkspaceFile(rootId, path) {
   if (info.size > MAX_READ_BYTES) throw Object.assign(new Error('Arquivo excede o limite de 1 MB.'), { status: 413 })
   if (!TEXT_EXTENSIONS.has(extname(file).toLowerCase())) throw Object.assign(new Error('Tipo de arquivo não permitido para leitura.'), { status: 415 })
   const content = await readFile(file, 'utf8')
-  if (content.includes('\\u0000')) throw Object.assign(new Error('Arquivo binário não permitido.'), { status: 415 })
+  if (content.includes('\u0000')) throw Object.assign(new Error('Arquivo binário não permitido.'), { status: 415 })
   return { root: rootId, path, size: info.size, content }
 }
