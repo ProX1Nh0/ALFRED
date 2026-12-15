@@ -127,10 +127,11 @@ FREELLMAPI_API_KEY=your-local-key
 
 The bridge validates that the provider URL points to loopback and exposes the
 available model IDs at `http://localhost:8787/providers/freellmapi/models`.
-The FreeLLMAPI desktop app must be running on the same computer. Claude Code
-remains the active, tool-enabled agent; model selection and chat routing are
-being added separately, so this discovery endpoint does not yet switch the
-conversation engine.
+The FreeLLMAPI desktop app must be running on the same computer. Choose a
+model from the **BRAIN** selector in the lower-right corner of Alfred. Claude
+Code remains the default and is the tool-enabled agent; FreeLLMAPI models handle
+text conversation only and do not receive Claude's local MCP tools. Switching
+providers starts a fresh conversation session.
 
 ### The voice pipeline
 
