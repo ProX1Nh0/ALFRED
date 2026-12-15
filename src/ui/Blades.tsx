@@ -179,7 +179,7 @@ const Body = memo(function Body({ blade }: { blade: Blade }) {
 
   if (blade.kind === 'embed' && blade.url) {
     const embed = embedUrl(blade.url)
-    if (!embed) return <p className="bl-note">That video link could not be played.</p>
+    if (!embed) return <p className="bl-note">Não foi possível reproduzir este vídeo.</p>
     return (
       <iframe
         className="bl-frame"
@@ -235,7 +235,7 @@ const Body = memo(function Body({ blade }: { blade: Blade }) {
     )
   }
 
-  return <p className="bl-note">Nothing to show.</p>
+  return <p className="bl-note">Nada para exibir.</p>
 })
 
 /* -------------------------------------------------------------------- card */
@@ -539,7 +539,7 @@ function Card({
                   setSize(null)
                   setPos({ x: 0, y: 0 })
                 }}
-                title="Back where it started"
+                title="Voltar à posição original"
               >
                 ⤾
               </button>
@@ -550,7 +550,7 @@ function Card({
                 e.stopPropagation()
                 onExpand()
               }}
-              title={expanded ? 'Shrink (E)' : 'Full screen (E)'}
+              title={expanded ? 'Reduzir (E)' : 'Tela cheia (E)'}
             >
               {expanded ? '⤡' : '⤢'}
             </button>
@@ -560,7 +560,7 @@ function Card({
                 e.stopPropagation()
                 onClose()
               }}
-              title="Close (X)"
+              title="Fechar (X)"
             >
               ✕
             </button>
@@ -572,7 +572,7 @@ function Card({
         </div>
 
         {/* Resize grip. Absent while expanded, where the size is the point. */}
-        {!expanded && <span className="bl-grip" onPointerDown={onGrip} title="Drag to resize" />}
+        {!expanded && <span className="bl-grip" onPointerDown={onGrip} title="Arraste para redimensionar" />}
       </motion.section>
     </motion.div>
   )
@@ -674,7 +674,7 @@ export function Blades() {
 
       {blades.length > 1 && !expandedBlade && (
         <div className="bl-hint">
-          <kbd>[</kbd> <kbd>]</kbd> cycle · <kbd>E</kbd> full · <kbd>X</kbd> close
+          <kbd>[</kbd> <kbd>]</kbd> alternar · <kbd>E</kbd> tela cheia · <kbd>X</kbd> fechar
         </div>
       )}
     </div>
