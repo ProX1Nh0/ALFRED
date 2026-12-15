@@ -117,9 +117,9 @@ console.log('\nA.L.F.R.E.D. iniciando — cérebro e interface.\n')
 run('bridge', 'node', ['bridge/server.mjs', ...(writes ? ['--writes'] : [])], '36', bridgeEnv)
 // npm is a shell script on most systems; call the vite binary directly so we do
 // not need shell:true (which would break the argument handling above).
-run('face', process.execPath, ['node_modules/vite/bin/vite.js'], '35', {})
+run('face', process.execPath, ['node_modules/vite/bin/vite.js', ...(port ? ['--port', port] : [])], '35', {})
 
 console.log(
-  '\nWhen it says the dev server is ready, open the URL it prints in Chrome,\n' +
+  '\nQuando o servidor estiver pronto, abra o endereço exibido no Chrome ou Edge,\n' +
     'clique em INICIAR e diga "Alfred". Ctrl+C encerra tudo.\n',
 )
