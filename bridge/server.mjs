@@ -37,6 +37,24 @@ import {
 
 const PORT = Number(process.env.JARVIS_BRIDGE_PORT ?? 8787)
 
+// FreeLLMAPI is an optional, OpenAI-compatible local provider. Its credential
+// is read only by this process; it is never sent to the browser or logged.
+const FREELLMAPI_BASE_URL = (process.env.FREELLMAPI_BASE_URL || 'http://127.0.0.1:31415/v1')
+  .trim()
+  .replace(/\\/+$/, '')
+const FREELLMAPI_API_KEY = process.env.FREELLMAPI_API_KEY?.trim() || ''
+
+function freeLlmApiUrl(path) {
+  const base = new URL(FREELLMAPI_BASE_URL)
+  if (!['http:', 'https:'].includes(base.protocol)) {
+    throw new Error('FreeLLMAPI URL must use HTTP or HTTPS.')
+  }
+  if (!['127.0.0.1', 'localhost', '[::1]'].includes(base.hostname)) {
+    throw new Error('FreeLLMAPI must be configured on this computer (loopback only).')
+  }
+  return new URL(path.replace(/^\\//, ''), `${base.href.replace(/\\/+$/, '')}/`)
+}
+
 /**
  * Which interface to listen on. Loopback, unless you say otherwise.
  *
@@ -700,6 +718,58 @@ const handleRequest = async (req, res) => {
   if (req.method === 'OPTIONS') {
     res.writeHead(204, cors)
     return res.end()
+  }
+
+  if (req.method === 'GET' && req.url === '/providers/freellmapi/models') {
+    res.writeHead(200, {
+      ...cors,
+      'content-type': 'application/json',
+      'cache-control': 'no-store',
+    })
+    if (!FREELLMAPI_API_KEY) {
+      return res.end(JSON.stringify({
+        configured: false,
+        provider: 'freellmapi',
+        models: [],
+        error: 'FREELLMAPI_API_KEY is not configured on this computer.',
+      }))
+    }
+
+    try {
+      const upstream = await fetch(freeLlmApiUrl('/models'), {
+        headers: { authorization: `Bearer ${FREELLMAPI_API_KEY}` },
+        signal: AbortSignal.timeout(8_000),
+      })
+      if (!upstream.ok) {
+        return res.end(JSON.stringify({
+          configured: true,
+          provider: 'freellmapi',
+          models: [],
+          error: `FreeLLMAPI returned HTTP ${upstream.status} while listing models.`,
+        }))
+      }
+      const payload = await upstream.json()
+      const models = Array.isArray(payload?.data)
+        ? payload.data
+            .filter((item) => item && typeof item.id === 'string')
+            .map((item) => ({ id: item.id, owned_by: typeof item.owned_by === 'string' ? item.owned_by : '' }))
+        : []
+      return res.end(JSON.stringify({
+        configured: true,
+        provider: 'freellmapi',
+        models,
+      }))
+    } catch (err) {
+      const message = err?.name === 'TimeoutError'
+        ? 'FreeLLMAPI did not respond within eight seconds.'
+        : 'Could not connect to FreeLLMAPI. Check that its desktop app is running.'
+      return res.end(JSON.stringify({
+        configured: true,
+        provider: 'freellmapi',
+        models: [],
+        error: message,
+      }))
+    }
   }
 
   if (req.method === 'GET' && req.url === '/health') {
