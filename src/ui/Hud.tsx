@@ -7,6 +7,7 @@ import { Effects } from './Effects'
 import { Pointer } from './Pointer'
 import { GestureGuide } from './GestureGuide'
 import { ProviderControl } from './ProviderControl'
+import { BACKEND } from '../config'
 
 const statusText: Record<Phase, string> = {
   offline: 'OFFLINE',
@@ -311,7 +312,7 @@ export function Hud() {
 
       {error && <div className="error">{error}</div>}
 
-      <ProviderControl />
+      {BACKEND === 'bridge' && <ProviderControl />}
 
       <footer className="hud-bottom">
         <span className="hint">
