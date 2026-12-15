@@ -4,7 +4,7 @@ import { useStore } from '../store'
 /**
  * The "why can't he hear me / why can't I hear him" panel.
  *
- * Both halves of the voice loop fail silently by nature. Speech recognition
+ * Both halves of the voz loop fail silently by nature. Speech recognition
  * that ignores you and speech synthesis that produces no sound look identical
  * from the outside — nothing throws, nothing logs, the interface carries on as
  * though it were working. Every bug in this loop has therefore cost a round
@@ -19,28 +19,28 @@ import { useStore } from '../store'
  */
 
 type VoiceDiag = {
-  running: boolean
-  sessions: number
+  ativo: boolean
+  sessões: number
   heard: string
   heardAt: number
   lastError: string
-  wakes: number
-  mode: string
+  ativações: number
+  modo: string
   dropped: string
-  accepted: number
+  comandos aceitos: number
   restarts: number
   idleMs: number
 }
 
 type TtsDiag = {
-  engine: string
+  mecanismo: string
   spoken: number
   started: number
-  failures: number
+  falhas: number
   lastError: string
   nativeBroken: boolean
   rescued: number
-  voice: string
+  voz: string
   lastText: string
 }
 
@@ -82,51 +82,51 @@ export function Diagnostics() {
   if (!open) return null
 
   const w = window as unknown as Record<string, unknown>
-  const v = (w.__voice ?? {}) as Partial<VoiceDiag>
+  const v = (w.__voz ?? {}) as Partial<VoiceDiag>
   const t = (w.__tts ?? {}) as Partial<TtsDiag>
 
   // The two verdicts worth stating outright, rather than making you infer them
   // from the numbers underneath.
-  const earsOk = Boolean(v.running) && (v.accepted ?? 0) > 0
+  const earsOk = Boolean(v.ativo) && (v.comandos aceitos ?? 0) > 0
   const mouthOk = (t.started ?? 0) > 0 || (t.rescued ?? 0) > 0
 
   return (
     <div className="diag" aria-live="polite">
-      <div className="diag-head">DIAGNOSTICS · D to close</div>
+      <div className="diag-head">DIAGNÓSTICO · D para fechar</div>
 
       <div className="diag-verdict">
         <span className={earsOk ? 'diag-ok' : 'diag-bad'}>
-          {earsOk ? '● hearing you' : '● not hearing you'}
+          {earsOk ? '● ouvindo você' : '● não está ouvindo'}
         </span>
         <span className={mouthOk ? 'diag-ok' : 'diag-bad'}>
-          {mouthOk ? '● speaking' : '● no sound produced'}
+          {mouthOk ? '● falando' : '● sem áudio'}
         </span>
       </div>
 
-      <div className="diag-sec">LISTENING</div>
-      <Row k="recogniser" v={v.running ? 'running' : 'STOPPED'} bad={!v.running} />
-      <Row k="sessions" v={String(v.sessions ?? 0)} />
+      <div className="diag-sec">RECONHECIMENTO DE VOZ</div>
+      <Row k="reconhecedor" v={v.ativo ? 'ativo' : 'PARADO'} bad={!v.ativo} />
+      <Row k="sessões" v={String(v.sessões ?? 0)} />
       <Row
-        k="silent for"
+        k="sem atividade"
         v={`${((v.idleMs ?? 0) / 1000).toFixed(1)}s`}
         bad={(v.idleMs ?? 0) > 15000}
       />
-      <Row k="forced restarts" v={String(v.restarts ?? 0)} bad={(v.restarts ?? 0) > 0} />
-      <Row k="mode" v={`${v.mode ?? '—'} (phase ${phase})`} />
-      <Row k="accepted" v={String(v.accepted ?? 0)} bad={(v.accepted ?? 0) === 0} />
-      <Row k="wakes" v={String(v.wakes ?? 0)} />
-      <Row k="last heard" v={v.heard ? `"${v.heard}" ${ago(v.heardAt ?? 0)}` : '— nothing yet'} bad={!v.heard} />
-      <Row k="last drop" v={v.dropped || '—'} bad={Boolean(v.dropped)} />
-      <Row k="error" v={v.lastError || '—'} bad={Boolean(v.lastError)} />
+      <Row k="reinícios forçados" v={String(v.restarts ?? 0)} bad={(v.restarts ?? 0) > 0} />
+      <Row k="modo" v={`${v.modo ?? '—'} (phase ${phase})`} />
+      <Row k="comandos aceitos" v={String(v.comandos aceitos ?? 0)} bad={(v.comandos aceitos ?? 0) === 0} />
+      <Row k="ativações" v={String(v.ativações ?? 0)} />
+      <Row k="último áudio" v={v.heard ? `"${v.heard}" ${ago(v.heardAt ?? 0)}` : '— nada ainda'} bad={!v.heard} />
+      <Row k="último descarte" v={v.dropped || '—'} bad={Boolean(v.dropped)} />
+      <Row k="erro" v={v.lastError || '—'} bad={Boolean(v.lastError)} />
 
-      <div className="diag-sec">SPEAKING · press T to test</div>
-      <Row k="engine" v={String(t.engine ?? 'system')} />
-      <Row k="voice" v={String(t.voice || '—')} />
-      <Row k="handed to OS" v={String(t.spoken ?? 0)} />
-      <Row k="actually spoke" v={String(t.started ?? 0)} bad={(t.started ?? 0) === 0} />
-      <Row k="failures" v={String(t.failures ?? 0)} bad={(t.failures ?? 0) > 0} />
-      <Row k="cloud rescues" v={String(t.rescued ?? 0)} />
-      <Row k="error" v={t.lastError || '—'} bad={Boolean(t.lastError)} />
+      <div className="diag-sec">ÁUDIO · pressione T para testar</div>
+      <Row k="mecanismo" v={String(t.mecanismo ?? 'system')} />
+      <Row k="voz" v={String(t.voz || '—')} />
+      <Row k="enviado ao sistema" v={String(t.spoken ?? 0)} />
+      <Row k="falas iniciadas" v={String(t.started ?? 0)} bad={(t.started ?? 0) === 0} />
+      <Row k="falhas" v={String(t.falhas ?? 0)} bad={(t.falhas ?? 0) > 0} />
+      <Row k="recuperações na nuvem" v={String(t.rescued ?? 0)} />
+      <Row k="erro" v={t.lastError || '—'} bad={Boolean(t.lastError)} />
     </div>
   )
 }
