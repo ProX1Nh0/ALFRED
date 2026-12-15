@@ -78,7 +78,7 @@ const WAKE_DEBOUNCE = 1500
  * indication why. Better a rare false wake than a name that does not answer.
  */
 const WAKE =
-  /\b(?:hey|hi|ok|okay|yo|ei|olá|ola|e\s+ai)?\s*(?:alfred|alfred's)\b(?!'s)/i
+  /\b(?:hey|hi|ok|okay|yo|ei|olá|ola|e\s+a[ií])?\s*(?:alfred|alfred's)\b(?!'s)/i
 
 /** Everything after the wake phrase, which is usually the actual command. */
 function afterWake(text: string): string {
@@ -172,7 +172,9 @@ function holdFor(text: string): number {
   // An explicit terminator is the speaker telling us they are done.
   if (/[.!?]$/.test(text)) return 0
   if (TRAILS.test(text.trim())) return CONTINUE_MS
-  if (CONTINUES.test(words[words.length - 1])) return CONTINUE_MS
+  const lastWord = words[words.length - 1]
+  const normalisedLastWord = lastWord.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  if (CONTINUES.test(normalisedLastWord)) return CONTINUE_MS
   // One or two words is usually the start of something, not the whole of it —
   // except for the short commands that genuinely are complete.
   if (words.length <= 2 && !OVERRIDE.test(text)) return CONTINUE_MS
@@ -302,7 +304,7 @@ const STOP = new Set(
  */
 function isEcho(heard: string, spoken: string): boolean {
   if (!spoken) return false
-  if (OVERRIDE.test(heard)) return false
+  if (OVERRIDE.test(norm(heard))) return false
 
   const all = norm(heard).split(' ').filter(Boolean)
   if (!all.length) return true
@@ -465,7 +467,7 @@ async function startElevenVoice(h: VoiceHandlers): Promise<Voice> {
       if (!res.ok) {
         diag.restarts++
         diag.lastError = `stt ${res.status}`
-        drop(`transcription failed (${res.status})`)
+        drop(`falha na transcrição (${res.status})`)
         return
       }
       const { text } = (await res.json()) as { text?: string }
@@ -473,14 +475,14 @@ async function startElevenVoice(h: VoiceHandlers): Promise<Voice> {
       diag.lastError = ''
 
       if (!said) {
-        drop('nothing intelligible in the segment')
+        drop('nenhuma fala compreensível no trecho')
         return
       }
 
       // His own voice, come back through the microphone. The raised guard
       // threshold stops most of it at the door; this catches the rest.
       if (isEcho(said, speakingNow())) {
-        drop('echo of his own voice')
+        drop('eco da própria voz')
         return
       }
 
@@ -495,7 +497,7 @@ async function startElevenVoice(h: VoiceHandlers): Promise<Voice> {
           diag.accepted++
           h.onWake(afterWake(said))
         } else {
-          drop(`heard "${said.slice(-40)}" — not his name`)
+          drop(`ouvido "${said.slice(-40)}" — não reconhecido como Alfred`)
         }
         return
       }
@@ -506,7 +508,7 @@ async function startElevenVoice(h: VoiceHandlers): Promise<Voice> {
     } catch (err) {
       diag.restarts++
       diag.lastError = String(err)
-      drop('could not reach the speech service')
+      drop('não foi possível acessar o serviço de voz')
     }
   }
 
@@ -672,7 +674,7 @@ function startBrowserVoice(h: VoiceHandlers): Voice {
         diag.accepted++
         h.onWake(afterWake(text))
       } else {
-        drop(`heard "${text.slice(-40)}" — not his name`)
+        drop(`ouvido "${text.slice(-40)}" — não reconhecido como Alfred`)
       }
       return
     }
