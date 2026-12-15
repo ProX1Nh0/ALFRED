@@ -296,7 +296,7 @@ export async function watchAhead(
   seconds: number,
   frames: number,
 ): Promise<{ data: string; mimeType: string }> {
-  if (!video?.videoWidth) throw new Error('the camera is not ready')
+  if (!video?.videoWidth) throw new Error('a câmera ainda não está pronta')
   const shots: Shot[] = []
   const started = performance.now()
   const gap = (seconds * 1000) / Math.max(1, frames - 1)
