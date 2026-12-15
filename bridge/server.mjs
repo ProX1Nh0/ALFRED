@@ -27,6 +27,7 @@ import { readFile, realpath, stat } from 'node:fs/promises'
 import { isAbsolute, join, relative, resolve as resolvePath } from 'node:path'
 import { openRemote, proxyError, vetTarget, PROXY_UA } from './net.mjs'
 import { probeUrl, renderPage } from './page.mjs'
+import { listSkills } from './skills.mjs'
 import {
   builtinTools,
   checkToolUse,
@@ -745,6 +746,21 @@ const handleRequest = async (req, res) => {
   if (req.method === 'OPTIONS') {
     res.writeHead(204, cors)
     return res.end()
+  }
+
+  // Public, non-secret capability catalogue for the Alfred Skills panel.
+  // No connector credentials or executable configuration are exposed here.
+  if (req.method === 'GET' && req.url === '/skills') {
+    res.writeHead(200, {
+      ...cors,
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+    })
+    return res.end(JSON.stringify({
+      version: 1,
+      skills: listSkills(),
+      connectionTypes: ['mcp', 'rest', 'openapi', 'oauth2', 'webhook', 'browser', 'device-companion'],
+    }))
   }
 
   if (req.method === 'GET' && req.url === '/providers/freellmapi/models') {
