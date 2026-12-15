@@ -117,7 +117,7 @@ Alfred also includes a server-side connection point for the FreeLLMAPI desktop
 app. Its model-list endpoint is proxied by the local bridge, so the unified API
 key stays in the ignored `.env.local` file and is never exposed to the browser.
 
-Set these values in your local `.env.local` file:
+Copy `.env.example` to `.env.local` (the latter is ignored by Git), then set these values:
 
 ```dotenv
 FREELLMAPI_BASE_URL=http://127.0.0.1:31415/v1
