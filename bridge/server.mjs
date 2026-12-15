@@ -1170,8 +1170,7 @@ async function runFreeLlmSession(socket, requestedModel) {
         signal: controller.signal,
       })
       if (!response.ok) {
-        const detail = (await response.text()).slice(0, 300)
-        throw new Error(`FreeLLMAPI chat failed (HTTP ${response.status}): ${detail}`)
+        throw new Error(`FreeLLMAPI chat failed (HTTP ${response.status}). Check the selected model and local API configuration.`)
       }
       if (!response.body) throw new Error('FreeLLMAPI did not return a readable stream.')
 
@@ -1214,6 +1213,7 @@ async function runFreeLlmSession(socket, requestedModel) {
         }
         if (finished) break
       }
+      buffer += decoder.decode()
       if (controller.signal.aborted) return
       if (buffer) consume(buffer)
       if (answer) {
